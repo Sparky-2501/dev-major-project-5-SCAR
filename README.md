@@ -9,141 +9,89 @@
 
 **Men deserve fine things too.**
 
-A premium men's fashion store with a cinematic home page, live stock control and passwordless login.
+A premium men's fashion store: cinematic design, live stock control and passwordless login.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-optional-47a248?logo=mongodb&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47a248?logo=mongodb&logoColor=white)
 
 </div>
 
----
+## About
 
-## What is Scar?
+Scar is a full-stack e-commerce site for men's **upperwear**, **lowerwear** and **accessories**. Instead of a crowded marketplace, it feels like a quiet luxury boutique: few products, big photos, calm motion. It started as a multi-warehouse inventory project and was rebuilt as a real customer-facing store.
 
-Scar sells men's **upperwear** (T-shirts, shirts, kurtas), **lowerwear** (trackpants, joggers, chinos, jeans) and **accessories** (watches, necklaces, bracelets, wallets, belts). It is built to feel like a quiet luxury boutique, not a crowded marketplace.
-
-Read more: [Deploy guide](docs/DEPLOY.md) · [About the project](docs/ABOUT.md) · [High-level design](docs/HLD.md) · [Low-level design](docs/LLD.md)
+| Section | Products |
+|---|---|
+| Upperwear | T-shirts, Shirts, Kurtas |
+| Lowerwear | Trackpants, Joggers, Chinos, Jeans |
+| Accessories | Watches, Necklaces, Bracelets, Wallets, Belts |
 
 ## Features
 
-- Cinematic home page: hero slideshow/video, pinned scroll story, new arrivals rail
-- Light / Dark / System theme
-- Shop with category + type + size + price filters and **typo-tolerant search** (`chnios` finds chinos)
-- Product page with size and live stock rules
-- Cart saved in the browser, checked against the server before ordering
-- Login with **email OTP** or **Google** (no passwords)
-- Checkout, order confirmation page, and "My account" with order history
-- Admin panel (`/admin`): add, edit and delete products, upload photos, set stock per size, manage order status
+**Shopping**
+- Cinematic home page with a hero slideshow or video and a pinned scroll story
+- Shop with category, type, size and price filters
+- Typo-tolerant search: typing `chnios` still finds chinos
+- Product page with sizes and live stock
+- Cart that is checked against the server before ordering
+- Checkout and an order confirmation page
+
+**Accounts**
+- Passwordless login by **email OTP** or **Google**
+- Account page with profile and order history
+
+**Admin panel** (`/admin`)
+- Add, edit and delete products with photo upload
+- Stock per size, Draft or Live switch
+- View orders and update their status; cancelling returns the stock
+
+**Quality**
+- Light, dark and system theme
+- Fully responsive, with reduced-motion support
 - Safe stock: two buyers can never take the last piece
+- Prices are always calculated on the server
 
 ## Tech stack
 
-| Area | Choice |
+| Area | Tools |
 |---|---|
-| Framework | Next.js 16 (App Router), React 19, TypeScript |
-| Styling / motion | Tailwind v4, Framer Motion, GSAP ScrollTrigger, Lenis |
-| Database | MongoDB (or local JSON files in dev) |
-| Sessions / OTP | Redis via Upstash (or in-memory in dev) |
-| Email | Resend |
-| Login | Email OTP + Google OAuth (PKCE) |
-| Images | Cloudinary (or local disk in dev) |
+| App | Next.js 16 (App Router), React 19, TypeScript |
+| UI | Tailwind CSS 4, Framer Motion, GSAP, Lenis |
+| Data | MongoDB, Redis (Upstash) |
+| Services | Cloudinary (images), Resend (email), Google OAuth |
 | Validation | Zod |
 
-## Quick start
+## Run locally
 
 ```bash
 git clone <your-repo-url>
 cd scar-store
 npm install
-cp .env.example .env.local     # then edit values
-npm run dev                    # http://localhost:3000
+cp .env.example .env.local
+npm run dev
 ```
 
-With an empty `.env.local` everything still works locally: data goes to `data/*.json`, uploads to `data/uploads`, and login codes are shown on screen.
+Open http://localhost:3000. With an empty `.env.local` it still works: data is stored in local files and the login code appears on screen.
 
-Useful pages: `/` home · `/shop` · `/login` · `/account` · `/admin`
+Admin is at `/admin`; set `ADMIN_PASSWORD` and `SESSION_SECRET` in `.env.local`.
 
-### Scripts
+## Documentation
 
-| Command | What it does |
+| Doc | What it covers |
 |---|---|
-| `npm run dev` | development server |
-| `npm run build` | production build |
-| `npm start` | run the production build |
-| `npm run lint` | lint |
-
-## Environment variables
-
-| Variable | Required | Purpose |
-|---|---|---|
-| `ADMIN_PASSWORD` | yes | password for `/admin` |
-| `SESSION_SECRET` | yes | signs admin cookie and hashes OTPs (long random string) |
-| `MONGODB_URI`, `MONGODB_DB` | production | database (empty = local JSON files) |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | production | product photos (empty = local disk) |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | production | OTP + login sessions (empty = in-memory) |
-| `RESEND_API_KEY`, `MAIL_FROM` | production | sends OTP emails |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | Google login button |
-| `APP_URL` | production | public site URL, e.g. `https://scar.example.com` |
-| `AUTH_DEV_OTP` | no | `true` shows the OTP on screen even in production (testing only) |
-
-Never commit `.env.local`. It is git-ignored.
-
-### Setting up the services
-
-1. **MongoDB Atlas**: create a free cluster, add a database user, allow your IP, copy the connection string.
-2. **Cloudinary**: dashboard shows cloud name, API key and secret.
-3. **Upstash Redis**: create a database, copy the REST URL and token.
-4. **Resend**: create an API key. Until you verify a domain, mail only reaches your own Resend email.
-5. **Google**: Cloud Console, APIs & Services, Credentials, OAuth client (Web). Redirect URI: `<APP_URL>/api/auth/google/callback`.
-
-## Project structure
-
-```
-scar-store/
-├─ docs/                  ABOUT, HLD, LLD
-├─ public/                logo, placeholder media
-├─ src/
-│  ├─ app/
-│  │  ├─ (site)/          pages with header + footer (home, shop, product, cart, checkout, order, login, account)
-│  │  ├─ admin/           admin panel
-│  │  └─ api/             route handlers (the backend)
-│  ├─ components/         UI by area (home, shop, cart, checkout, auth, admin, layout, ui)
-│  └─ lib/
-│     ├─ store/           database layer (Mongo + JSON file, one interface)
-│     ├─ auth.ts, kv.ts, mailer.ts, google.ts   login system
-│     ├─ orders.ts, pricing.ts                  order logic
-│     ├─ search.ts, shop-query.ts               search and filters
-│     └─ media.ts         every image/video on the site
-└─ data/                  local dev data (git-ignored)
-```
-
-## Changing images and videos
-
-Everything lives in `src/lib/media.ts`. Put files in `public/media/` and point the entries there. To use a hero video, set `media.heroVideo.src`.
-
-## Security notes
-
-- Prices are always recalculated on the server; the browser price is ignored.
-- Stock is reserved atomically per item, with rollback if any line fails.
-- OTP is stored hashed, expires in 10 min, 5 wrong tries lock it, and each code works once.
-- Login sessions are random ids stored server-side, so logout really ends them.
-- POST routes check the request `Origin`; the `next` redirect is validated against open-redirect tricks.
-- Uploads are checked by file signature, not by file name.
-- Change `ADMIN_PASSWORD` and `SESSION_SECRET` before deploying.
-
-## Deploy
-
-Full step-by-step: [docs/DEPLOY.md](docs/DEPLOY.md). Works on Vercel or any Node host; a live site needs MongoDB, Redis, Cloudinary and Resend (the app stops with a clear message if they are missing).
+| [About](docs/ABOUT.md) | idea, users, design principles, status |
+| [High-level design](docs/HLD.md) | architecture, data stores, main flows, security |
+| [Low-level design](docs/LLD.md) | data models, algorithms, full API reference |
+| [Deploy guide](docs/DEPLOY.md) | keys, environment variables, Vercel setup |
 
 ## Roadmap
 
-- [ ] Real payment gateway (checkout currently uses a mock "Test payment")
+- [ ] Real payment gateway (checkout uses a mock "Test payment" for now)
 - [ ] Order logging to Google Sheets
 - [ ] Order confirmation emails
 - [ ] Elasticsearch for search at scale
-- [ ] Admin login via OTP / allowlist
 
 ## Author
 
