@@ -46,7 +46,7 @@ export function ScrollStory({ portrait = [] }: { portrait?: boolean[] }) {
   }, [panels]);
 
   return (
-    <div ref={wrap} className="relative h-[100svh] w-full">
+    <div ref={wrap} className="relative w-full">
     <section id="story" ref={root} className="relative h-[100svh] w-full overflow-hidden bg-black text-white">
       {panels.map((p, n) => (
         <div key={p.src} className="st-img absolute inset-0">
